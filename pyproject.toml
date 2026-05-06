@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paxini-linux-host"
+version = "0.1.0"
+description = "Linux host application for PaXini PX-6AX GEN3 tactile sensors"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PySide6_Essentials>=6.6",
+  "shiboken6>=6.6",
+  "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=6.2",
+]
+
+[project.scripts]
+paxini-host = "paxini_host.app:main"
+paxini-probe = "paxini_host.probe:main"
+paxini-hand-debug = "paxini_host.hand_debug:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
