@@ -4,7 +4,7 @@ import argparse
 import sys
 import time
 
-from .config import APP_FORCE_BASE, DEFAULT_SENSORS
+from .config import APP_FORCE_BASE, DIRECT_SENSOR_PRESETS
 from .protocol import build_read_frame
 
 
@@ -21,7 +21,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--read-size", type=int, default=128)
     parser.add_argument(
         "--sensor",
-        choices=[sensor.sensor_id for sensor in DEFAULT_SENSORS],
+        choices=[sensor.sensor_id for sensor in DIRECT_SENSOR_PRESETS],
         help="Use one of the built-in sensor presets instead of manual addr/start/length.",
     )
     return parser.parse_args(argv)
@@ -29,7 +29,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def build_frame(args: argparse.Namespace) -> tuple[str, bytes]:
     if args.sensor:
-        sensor = next(sensor for sensor in DEFAULT_SENSORS if sensor.sensor_id == args.sensor)
+        sensor = next(sensor for sensor in DIRECT_SENSOR_PRESETS if sensor.sensor_id == args.sensor)
         frame = build_read_frame(sensor.device_addr, APP_FORCE_BASE, sensor.application_block_length)
         return sensor.model, frame
     return f"addr={args.addr:#04x} start={args.start} len={args.length}", build_read_frame(

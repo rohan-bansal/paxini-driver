@@ -1,4 +1,9 @@
-from paxini_host.config import resolve_sensor_template
+from paxini_host.config import (
+    M2324_CORE_MODEL,
+    M2324_CORE_SIGNAL_COORDS_MM,
+    M2324_CORE_TAXEL_COUNT,
+    resolve_sensor_template,
+)
 from paxini_host.display_layout import OFFICIAL_DISPLAY_PARAMS, load_official_display_topologies
 
 
@@ -31,3 +36,22 @@ def test_official_models_expose_render_params() -> None:
     )
     assert len(display_layout) == 1208
     assert display_params == OFFICIAL_DISPLAY_PARAMS["DP-S2015-Elite"]
+
+
+def test_resolve_m2324_core_uses_square_generated_layout() -> None:
+    positions, image_path, display_layout, display_params = resolve_sensor_template(
+        model=M2324_CORE_MODEL,
+        taxel_count=M2324_CORE_TAXEL_COUNT,
+    )
+    assert positions is not None
+    assert len(positions) == 68
+    assert len(set(positions)) == 68
+    assert len(M2324_CORE_SIGNAL_COORDS_MM) == 68
+    assert min(x for x, _ in positions) == 0.0
+    assert max(x for x, _ in positions) == 1.0
+    assert min(y for _, y in positions) == 0.0
+    assert max(y for _, y in positions) == 1.0
+    assert image_path is None
+    assert len(display_layout) > len(positions)
+    assert display_params is not None
+    assert display_params.rotate_with_force is False

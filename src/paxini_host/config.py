@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import ceil, sqrt
+from math import ceil, hypot, sqrt
 from pathlib import Path
 
 from .display_layout import (
@@ -91,6 +91,170 @@ def make_sensor_config(
 S2015_TEMPLATE_PATH = str(TEMPLATE_ASSET_DIR / "S2015.png")
 S1610_TEMPLATE_PATH = str(TEMPLATE_ASSET_DIR / "S1610.png")
 M2020_TEMPLATE_PATH = str(TEMPLATE_ASSET_DIR / "M2020.png")
+M2324_CORE_MODEL = "M2324-Core"
+M2324_CORE_TAXEL_COUNT = 68
+
+
+M2324_CORE_SIGNAL_COORDS_MM: tuple[tuple[float, float, float], ...] = (
+    (-11.89447127, -0.16887893, 2.70021999),
+    (-11.89447127, 4.60473342, 2.70021999),
+    (-11.89447127, 8.58274371, 2.70021999),
+    (-11.89446186, 13.35635595, 2.70024463),
+    (-11.89445610, 17.33436608, 2.70025972),
+    (-11.89445109, 22.10797824, 2.70027284),
+    (-8.79153916, 1.60205036, 5.35042742),
+    (-8.79154005, 5.64017489, 5.35042723),
+    (-8.79154113, 9.00527864, 5.35042700),
+    (-8.79154306, 13.04340336, 5.35042659),
+    (-8.79154414, 16.40850700, 5.35042636),
+    (-8.79154503, 20.44663140, 5.35042617),
+    (-8.70851256, -0.57136454, 2.70028698),
+    (-8.69029127, 22.59506554, 2.70029314),
+    (-5.88987686, 1.91434700, 5.78250092),
+    (-5.89040258, 5.81987755, 5.78244597),
+    (-5.89026571, 9.07675297, 5.78246027),
+    (-5.89010686, 12.98500416, 5.78247688),
+    (-5.88997881, 16.24188037, 5.78249026),
+    (-5.88908402, 20.14751501, 5.78258377),
+    (-5.80567504, -0.57136454, 2.70028698),
+    (-5.79352751, 22.59506554, 2.70029314),
+    (-2.90283752, -0.57136454, 2.70028698),
+    (-2.95059178, 2.07326614, 5.99296076),
+    (-2.95079201, 5.91248514, 5.99295219),
+    (-2.95068843, 9.11369336, 5.99295663),
+    (-2.95056956, 12.95514299, 5.99296171),
+    (-2.95047487, 16.15635136, 5.99296576),
+    (-2.95001663, 19.99566876, 5.99298537),
+    (-2.89676376, 22.59506554, 2.70029314),
+    (0.00000000, -0.57136454, 2.70028698),
+    (0.00000000, 2.11496159, 6.05251958),
+    (0.00000000, 5.93799612, 6.05251958),
+    (0.00000000, 9.12385823, 6.05251958),
+    (0.00000000, 12.94689277, 6.05251958),
+    (0.00000000, 16.13275488, 6.05251958),
+    (0.00000000, 19.95578942, 6.05251958),
+    (0.00000000, 22.59506554, 2.70029314),
+    (2.90283752, -0.57136454, 2.70028698),
+    (2.95059178, 2.07326614, 5.99296076),
+    (2.95079201, 5.91248514, 5.99295219),
+    (2.95068843, 9.11369336, 5.99295663),
+    (2.95056956, 12.95514299, 5.99296171),
+    (2.95047487, 16.15635136, 5.99296576),
+    (2.95001663, 19.99566876, 5.99298537),
+    (2.89676376, 22.59506554, 2.70029314),
+    (5.80567504, -0.57136454, 2.70028698),
+    (5.79352751, 22.59506554, 2.70029314),
+    (5.88987686, 1.91434700, 5.78250092),
+    (5.89040258, 5.81987755, 5.78244597),
+    (5.89026571, 9.07675297, 5.78246027),
+    (5.89010686, 12.98500416, 5.78247688),
+    (5.88997881, 16.24188037, 5.78249026),
+    (5.88908402, 20.14751501, 5.78258377),
+    (8.70851256, -0.57136454, 2.70028698),
+    (8.69029127, 22.59506554, 2.70029314),
+    (8.79153916, 1.60205036, 5.35042742),
+    (8.79154005, 5.64017489, 5.35042723),
+    (8.79154113, 9.00527864, 5.35042700),
+    (8.79154306, 13.04340336, 5.35042659),
+    (8.79154414, 16.40850700, 5.35042636),
+    (8.79154503, 20.44663140, 5.35042617),
+    (11.89447127, -0.16887893, 2.70021999),
+    (11.89447127, 4.60473342, 2.70021999),
+    (11.89447127, 8.58274371, 2.70021999),
+    (11.89446186, 13.35635595, 2.70024463),
+    (11.89445610, 17.33436608, 2.70025972),
+    (11.89445109, 22.10797824, 2.70027284),
+)
+
+
+def generate_m2324_core_positions() -> tuple[tuple[float, float], ...]:
+    xs = [x for x, _, _ in M2324_CORE_SIGNAL_COORDS_MM]
+    ys = [y for _, y, _ in M2324_CORE_SIGNAL_COORDS_MM]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    return tuple(
+        (
+            (x - min_x) / (max_x - min_x),
+            (y - min_y) / (max_y - min_y),
+        )
+        for x, y, _ in M2324_CORE_SIGNAL_COORDS_MM
+    )
+
+
+M2324_CORE_POSITIONS = generate_m2324_core_positions()
+
+
+def generate_m2324_core_display_layout() -> tuple[DisplaySample, ...]:
+    samples: list[DisplaySample] = [
+        (x, y, z, index, -1, -1, -1, 1.0, 0.0, 0.0, 0.0)
+        for index, (x, y, z) in enumerate(M2324_CORE_SIGNAL_COORDS_MM)
+    ]
+    nearest_spacing = []
+    for index, (x0, y0, _) in enumerate(M2324_CORE_SIGNAL_COORDS_MM):
+        distances = [
+            hypot(x1 - x0, y1 - y0)
+            for other_index, (x1, y1, _) in enumerate(M2324_CORE_SIGNAL_COORDS_MM)
+            if other_index != index
+        ]
+        if distances:
+            nearest_spacing.append(min(distances))
+    median_spacing = sorted(nearest_spacing)[len(nearest_spacing) // 2] if nearest_spacing else 3.0
+    include_threshold = median_spacing * 1.6
+    merge_threshold = median_spacing * 0.25
+
+    xs = [x for x, _, _ in M2324_CORE_SIGNAL_COORDS_MM]
+    ys = [y for _, y, _ in M2324_CORE_SIGNAL_COORDS_MM]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    seen = {(round(x, 3), round(y, 3)) for x, y, _ in M2324_CORE_SIGNAL_COORDS_MM}
+
+    for row in range(34):
+        y = min_y + (max_y - min_y) * row / 33
+        for col in range(34):
+            x = min_x + (max_x - min_x) * col / 33
+            distances = sorted(
+                (
+                    (hypot(px - x, py - y), index)
+                    for index, (px, py, _) in enumerate(M2324_CORE_SIGNAL_COORDS_MM)
+                ),
+                key=lambda item: item[0],
+            )
+            if len(distances) < 4:
+                continue
+            if distances[0][0] <= merge_threshold:
+                continue
+            if distances[0][0] > include_threshold or distances[3][0] > include_threshold * 2.2:
+                continue
+
+            key = (round(x, 3), round(y, 3))
+            if key in seen:
+                continue
+
+            weights = [1.0 / max(distance, 1e-6) ** 2 for distance, _ in distances[:4]]
+            weight_sum = sum(weights)
+            normalized = [weight / weight_sum for weight in weights]
+            neighbors = [index for _, index in distances[:4]]
+            z = sum(
+                M2324_CORE_SIGNAL_COORDS_MM[index][2] * weight
+                for index, weight in zip(neighbors, normalized)
+            )
+            samples.append(
+                (
+                    x,
+                    y,
+                    z,
+                    neighbors[0],
+                    neighbors[1],
+                    neighbors[2],
+                    neighbors[3],
+                    normalized[0],
+                    normalized[1],
+                    normalized[2],
+                    normalized[3],
+                )
+            )
+            seen.add(key)
+    return tuple(samples)
 
 S2015_ELITE_POSITIONS: tuple[tuple[float, float], ...] = (
     (0.4211, 0.0000),
@@ -281,6 +445,13 @@ def resolve_sensor_template(
             official_layouts.get(model, ()),
             OFFICIAL_DISPLAY_PARAMS.get(model),
         )
+    if model == M2324_CORE_MODEL and taxel_count == M2324_CORE_TAXEL_COUNT:
+        return (
+            M2324_CORE_POSITIONS,
+            None,
+            generate_m2324_core_display_layout(),
+            DisplayParams(camera_height=30.0, displacement=-11.0, ball_size=0.09),
+        )
     if slot_name == "Palm" and taxel_count == 58:
         return (
             PALM_58_TEMPLATE_POSITIONS,
@@ -349,3 +520,17 @@ DEFAULT_SENSORS: tuple[SensorConfig, ...] = (
         display_params=OFFICIAL_DISPLAY_PARAMS.get("MC-M2020-Elite"),
     ),
 )
+
+M2324_CORE_SENSOR = make_sensor_config(
+    sensor_id="m2324",
+    display_name="M2324 Square",
+    model=M2324_CORE_MODEL,
+    device_addr=0x03,
+    taxel_count=M2324_CORE_TAXEL_COUNT,
+    width_mm=23.0,
+    height_mm=24.0,
+    accent="#8b5cf6",
+    positions=M2324_CORE_POSITIONS,
+)
+
+DIRECT_SENSOR_PRESETS: tuple[SensorConfig, ...] = DEFAULT_SENSORS + (M2324_CORE_SENSOR,)

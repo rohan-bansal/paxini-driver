@@ -109,3 +109,18 @@ def test_parse_stream_frame_decodes_sign_extended_force_z() -> None:
     assert sample.fy == -13
     assert sample.fz == 240
     assert sample.taxels == ((1, -1, 128),)
+
+
+def test_m2324_taxel_count_maps_to_core_model_hint() -> None:
+    descriptor = HandSensorDescriptor(slot_index=5, group_index=0, taxel_count=68)
+    assert descriptor.model_hint == "M2324-Core"
+
+
+def test_m2324_product_code_maps_to_core_model_hint() -> None:
+    descriptor = HandSensorDescriptor(
+        slot_index=1,
+        group_index=0,
+        taxel_count=68,
+        product_code="PXSR-STDIP03A",
+    )
+    assert descriptor.model_hint == "M2324-Core"

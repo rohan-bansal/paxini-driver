@@ -30,6 +30,7 @@ paxini-hand-debug --port /dev/ttyACM0 --frames 5
 
 # 只探测低层 UART 协议
 paxini-probe --port /dev/ttyACM0 --sensor dp
+paxini-probe --port /dev/ttyACM0 --sensor m2324
 ```
 
 `pxsr-gen3` 是 Windows 下的打包版 Electron 程序，不是这边的 Linux 源码树。它的启动方式就是直接运行根目录下的 `pxsr-gen3.exe`，程序会加载 `resources/app/dist-electron/main/index.js` 和 `resources/app/dist/index.html` 来打开界面。
@@ -78,6 +79,7 @@ Low-level direct UART probe for the PDF protocol:
 
 ```bash
 paxini-probe --port /dev/ttyACM0 --sensor dp
+paxini-probe --port /dev/ttyACM0 --sensor m2324
 ```
 
 ## Troubleshooting

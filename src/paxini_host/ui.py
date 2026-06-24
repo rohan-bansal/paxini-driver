@@ -10,7 +10,13 @@ import time
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from .config import DEFAULT_SENSORS, SensorConfig, make_sensor_config, resolve_sensor_template
+from .config import (
+    DEFAULT_SENSORS,
+    M2324_CORE_MODEL,
+    SensorConfig,
+    make_sensor_config,
+    resolve_sensor_template,
+)
 from .device import MultiSensorPoller, PxsrDevice, SensorSnapshot, build_default_devices
 from .hand_protocol import HAND_BAUDRATE, HandBoardInfo, HandBoardSession, HandSensorDescriptor
 from .transport import MockTransport, Transport, list_serial_ports
@@ -334,7 +340,10 @@ class HeatmapWidget(QtWidgets.QWidget):
             )
             painter.drawPixmap(image_rect, pixmap, QtCore.QRectF(pixmap.rect()))
         else:
-            image_rect = QtCore.QRectF(content_rect)
+            image_rect = self._fit_sensor_aspect_rect(content_rect)
+            painter.setPen(QtGui.QPen(QtGui.QColor("#e5e7eb"), 1))
+            painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(image_rect, 8, 8)
 
         for index, (x_norm, y_norm) in enumerate(self._sensor.positions):
             if index >= len(self._current_taxels):
@@ -350,6 +359,22 @@ class HeatmapWidget(QtWidgets.QWidget):
             painter.setPen(QtCore.Qt.PenStyle.NoPen)
             radius = 3.0 + min(fz, 255.0) * 0.02
             painter.drawEllipse(point, radius, radius)
+
+    def _fit_sensor_aspect_rect(self, rect: QtCore.QRectF) -> QtCore.QRectF:
+        sensor_aspect = self._sensor.width_mm / max(self._sensor.height_mm, 1.0)
+        rect_aspect = rect.width() / max(rect.height(), 1.0)
+        if rect_aspect > sensor_aspect:
+            height = rect.height()
+            width = height * sensor_aspect
+        else:
+            width = rect.width()
+            height = width / max(sensor_aspect, 0.1)
+        return QtCore.QRectF(
+            rect.center().x() - width / 2.0,
+            rect.center().y() - height / 2.0,
+            width,
+            height,
+        )
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802
         del event
@@ -461,6 +486,14 @@ def build_hand_sensor_configs(descriptors: tuple[HandSensorDescriptor, ...]) -> 
                 model = f"Unknown-{descriptor.taxel_count}"
         else:
             model = descriptor.model_hint
+        if model == M2324_CORE_MODEL:
+            defaults = {
+                **defaults,
+                "display_name": "M2324 Square",
+                "width_mm": 23.0,
+                "height_mm": 24.0,
+                "accent": "#8b5cf6",
+            }
         positions, image_path, display_layout, display_params = resolve_sensor_template(
             model=model,
             taxel_count=descriptor.taxel_count,

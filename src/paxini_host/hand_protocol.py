@@ -19,10 +19,12 @@ KNOWN_MODELS_BY_COUNT = {
     9: "MC-M2020-Elite",
     25: "IP-S1610-Elite",
     52: "DP-S2015-Elite",
+    68: "M2324-Core",
 }
 KNOWN_MODELS_BY_PRODUCT_CODE = {
     "PXSR-STDDP03F": "DP-S1813-Elite",
     "PXSR-STDDP03G": "DP-S2015-Elite",
+    "PXSR-STDIP03A": "M2324-Core",
     "PXSR-STDIP03B": "IP-S1610-Elite",
     "PXSR-STDMC03A": "MC-M2020-Elite",
 }
